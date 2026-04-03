@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="구구단 대모험">
+    <title>구구단 대모험!</title>
+    <!-- 구글 폰트 주아체 적용 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 시작 화면 -->
+        <div id="start-screen" class="screen active">
+            <h1 class="bounce-title">🌟 구구단 대모험! 🌟</h1>
+            <p>어떤 단을 연습할까?</p>
+            <div class="level-grid">
+                <!-- 자바스크립트로 버튼 자동 생성 (2~9단, 랜덤) -->
+            </div>
+        </div>
+
+        <!-- 문제 화면 -->
+        <div id="quiz-screen" class="screen hidden">
+            <div class="header">
+                <button id="back-btn" class="btn small-btn">⬅️ 뒤로가기</button>
+                <div class="score-board">별: <span id="stars">0</span> 🌟</div>
+            </div>
+            <h2 id="current-level" class="level-title">2단</h2>
+            
+            <div class="problem-container">
+                <span id="num1">2</span> <span class="op">×</span> <span id="num2">3</span> <span class="op">=</span> <span class="question-mark">?</span>
+            </div>
+            
+            <div class="options-grid">
+                <!-- 자바스크립트로 보기 자동 생성 -->
+            </div>
+        </div>
+        
+        <!-- 피드백(정답/오답) 오버레이 화면 -->
+        <div id="feedback-overlay" class="hidden">
+            <h1 id="feedback-text">정답! 🎉</h1>
+        </div>
+        
+    </div>
+    
+    <!-- 정답 시 꽃가루(Confetti) 효과를 위한 라이브러리 추가 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

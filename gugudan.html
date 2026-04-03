@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="구구단 대모험">
+    <title>구구단 대모험!</title>
+    <!-- 구글 폰트 주아체 적용 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+/* style.css - 전체적인 유치찬란 디자인 적용 */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Jua', sans-serif;
+    user-select: none; /* 드래그 방지 */
+    -webkit-tap-highlight-color: transparent; /* 아이폰 터치 시 배경 반전 끄기 */
+}
+
+button {
+    touch-action: manipulation; /* 아이폰 더블 탭 줌 방지로 빠른 터치 응답 */
+}
+
+body {
+    /* 알록달록한 도트 패턴 배경 */
+    background-color: #ffdce0;
+    background-image: radial-gradient(#fff5b2 15%, transparent 16%), radial-gradient(#fff5b2 15%, transparent 16%);
+    background-size: 60px 60px;
+    background-position: 0 0, 30px 30px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 600px;
+    height: 90vh;
+    max-height: 800px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 40px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2), inset 0 0 0 12px #ff6b81;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.screen.hidden {
+    display: none;
+}
+
+.bounce-title {
+    font-size: 3.5rem;
+    color: #ff4757;
+    text-shadow: 3px 3px 0 #ffeaa7, 6px 6px 0 #55efc4;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    animation: bounce 2s infinite ease-in-out;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px) scale(1.05); }
+}
+
+p {
+    font-size: 1.8rem;
+    color: #2f3542;
+    margin-bottom: 30px;
+}
+
+.level-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    width: 100%;
+}
+
+.btn {
+    appearance: none;
+    border: none;
+    background: #1e90ff;
+    color: white;
+    font-size: 2.2rem;
+    padding: 20px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #0984e3;
+    transition: all 0.1s;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+    transform: translateY(8px);
+    box-shadow: 0 0 0 #0984e3;
+}
+
+/* 각 단수별 버튼 형형색색 컬러 적용 */
+.btn-2 { background: #ff4757; box-shadow: 0 8px 0 #c23616; }
+.btn-3 { background: #ffa502; box-shadow: 0 8px 0 #e67e22; }
+.btn-4 { background: #eccc68; box-shadow: 0 8px 0 #f1c40f; color:#2f3542; }
+.btn-5 { background: #7bed9f; box-shadow: 0 8px 0 #2ed573; color:#2f3542; }
+.btn-6 { background: #70a1ff; box-shadow: 0 8px 0 #1e90ff; }
+.btn-7 { background: #5352ed; box-shadow: 0 8px 0 #3742fa; }
+.btn-8 { background: #a29bfe; box-shadow: 0 8px 0 #6c5ce7; }
+.btn-9 { background: #ff9ff3; box-shadow: 0 8px 0 #f368e0; }
+.btn-random { 
+    grid-column: span 3; 
+    background: linear-gradient(45deg, #ff9ff3, #feca57, #ff6b6b, #48dbfb, #1dd1a1);
+    background-size: 300% 300%;
+    animation: gradientMove 3s ease infinite;
+    box-shadow: 0 8px 0 #2f3542;
+    color: white;
+    font-size: 2.5rem;
+    margin-top: 10px;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.small-btn {
+    font-size: 1.4rem;
+    padding: 10px 15px;
+    border-radius: 15px;
+    background: #ff6b81;
+    box-shadow: 0 5px 0 #ee5253;
+}
+
+.score-board {
+    font-size: 1.8rem;
+    background: #f1f2f6;
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: 4px solid #ced6e0;
+    color: #2f3542;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.score-board span {
+    color: #ff4757;
+    font-size: 2.2rem;
+    font-weight: bold;
+}
+
+.level-title {
+    font-size: 2.5rem;
+    color: #1e90ff;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0px #70a1ff;
+}
+
+.problem-container {
+    background: white;
+    border: 6px dashed #ffeaa7;
+    border-radius: 30px;
+    padding: 50px 20px;
+    width: 100%;
+    text-align: center;
+    font-size: 5rem;
+    color: #2f3542;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+}
+
+.op {
+    color: #ff6b81;
+    margin: 0 15px;
+}
+
+.question-mark {
+    color: #2ed573;
+    animation: flash 0.8s infinite alternate;
+}
+
+@keyframes flash {
+    0% { opacity: 0.5; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1.1); }
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+    flex: 1;
+}
+
+.option-btn {
+    appearance: none;
+    border: none;
+    background: #ffffff;
+    color: #3742fa;
+    font-size: 3.5rem;
+    border-radius: 25px;
+    cursor: pointer;
+    border: 5px solid #70a1ff;
+    box-shadow: 0 8px 0 #70a1ff;
+    transition: all 0.1s;
+}
+
+.option-btn:active {
+    transform: translateY(8px);
+    box-shadow: 0 0 0 #70a1ff;
+}
+
+.option-btn:hover {
+    background: #f1f2f6;
+    transform: scale(1.02);
+}
+
+#feedback-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+#feedback-overlay.hidden {
+    display: none;
+}
+
+#feedback-text {
+    font-size: 5.5rem;
+    text-shadow: 4px 4px 0 white;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: center;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.correct-text { color: #2ed573; text-shadow: 4px 4px 0px #fff, -4px -4px 0px #fff; }
+
+/* 모바일 (아이폰) 가로 사이즈 대응 반응형 디자인 */
+@media (max-width: 480px) {
+    .app-container {
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        box-shadow: inset 0 0 0 6px #ff6b81; /* 테두리 조금 얇게 */
+        padding: 20px 15px; /* 양옆 여백 줄임 */
+    }
+    
+    .bounce-title { 
+        font-size: 2.2rem; 
+        margin-top: env(safe-area-inset-top, 20px); /* 아이폰 노치 공간 확보 */
+    }
+    p { font-size: 1.3rem; margin-bottom: 20px; }
+    
+    .btn { font-size: 1.6rem; padding: 15px 5px; border-radius: 15px; }
+    .btn-random { font-size: 1.8rem; }
+    
+    .problem-container {
+        font-size: 3.5rem;
+        padding: 30px 10px;
+        margin-bottom: 25px;
+    }
+    
+    .option-btn { font-size: 2.5rem; padding: 15px 0; }
+    
+    .score-board { font-size: 1.3rem; padding: 5px 10px; border-width: 3px; }
+    .score-board span { font-size: 1.6rem; }
+    
+    #feedback-text { font-size: 3.5rem; }
+}
+.wrong-text { color: #ff4757; text-shadow: 4px 4px 0px #fff, -4px -4px 0px #fff; }
+
+/* 오답일 때 보기 영역 흔들리기 효과 */
+@keyframes shakeOptions {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-15px); }
+    50% { transform: translateX(15px); }
+    75% { transform: translateX(-15px); }
+    100% { transform: translateX(0); }
+}
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 시작 화면 -->
+        <div id="start-screen" class="screen active">
+            <h1 class="bounce-title">🌟 구구단 대모험! 🌟</h1>
+            <p>어떤 단을 연습할까?</p>
+            <div class="level-grid">
+                <!-- 자바스크립트로 버튼 자동 생성 (2~9단, 랜덤) -->
+            </div>
+        </div>
+
+        <!-- 문제 화면 -->
+        <div id="quiz-screen" class="screen hidden">
+            <div class="header">
+                <button id="back-btn" class="btn small-btn">⬅️ 뒤로가기</button>
+                <div class="score-board">별: <span id="stars">0</span> 🌟</div>
+            </div>
+            <h2 id="current-level" class="level-title">2단</h2>
+            
+            <div class="problem-container">
+                <span id="num1">2</span> <span class="op">×</span> <span id="num2">3</span> <span class="op">=</span> <span class="question-mark">?</span>
+            </div>
+            
+            <div class="options-grid">
+                <!-- 자바스크립트로 보기 자동 생성 -->
+            </div>
+        </div>
+        
+        <!-- 피드백(정답/오답) 오버레이 화면 -->
+        <div id="feedback-overlay" class="hidden">
+            <h1 id="feedback-text">정답! 🎉</h1>
+        </div>
+        
+    </div>
+    
+    <!-- 정답 시 꽃가루(Confetti) 효과를 위한 라이브러리 추가 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+// main.js - 로직 구현
+
+const startScreen = document.getElementById('start-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const levelGrid = document.querySelector('.level-grid');
+const backBtn = document.getElementById('back-btn');
+const starsEl = document.getElementById('stars');
+const currentLevelEl = document.getElementById('current-level');
+const num1El = document.getElementById('num1');
+const num2El = document.getElementById('num2');
+const optionsGrid = document.querySelector('.options-grid');
+const feedbackOverlay = document.getElementById('feedback-overlay');
+const feedbackText = document.getElementById('feedback-text');
+
+let currentLevel = null;
+let currentStars = 0;
+let correctAnswer = 0;
+
+// 맨 처음 시작 화면에 2단~9단 버튼 동적 생성
+function initLevelButtons() {
+    for (let i = 2; i <= 9; i++) {
+        const btn = document.createElement('button');
+        btn.className = `btn btn-${i}`;
+        btn.textContent = `${i}단`;
+        btn.onclick = () => startQuiz(i);
+        levelGrid.appendChild(btn);
+    }
+    
+    // 섞어서 풀기 (랜덤 모드) 버튼
+    const randomBtn = document.createElement('button');
+    randomBtn.className = 'btn btn-random';
+    randomBtn.innerHTML = '🎲 섞어서 풀기! 🎲';
+    randomBtn.onclick = () => startQuiz('random');
+    levelGrid.appendChild(randomBtn);
+}
+
+// 퀴즈 시작 함수
+function startQuiz(level) {
+    currentLevel = level;
+    
+    // 화면 전환
+    startScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+    
+    // 단수 제목 변경
+    if (level === 'random') {
+        currentLevelEl.textContent = '🎲 모든 단수 도전! 🎲';
+    } else {
+        currentLevelEl.textContent = `${level}단 파이팅! 🚀`;
+    }
+    
+    generateProblem();
+}
+
+// 문제 생성
+function generateProblem() {
+    let n1, n2;
+    
+    // 랜덤 모드일 때는 2~9 중 아무거나, 특정 단 모드일 때는 해당 단으로 고정
+    if (currentLevel === 'random') {
+        n1 = Math.floor(Math.random() * 8) + 2; // 2 ~ 9
+    } else {
+        n1 = currentLevel;
+    }
+    n2 = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
+    
+    correctAnswer = n1 * n2;
+    
+    // HTML 업데이트
+    num1El.textContent = n1;
+    num2El.textContent = n2;
+    
+    // 4지선다 보기 생성
+    generateOptions(correctAnswer);
+}
+
+// 4개의 보기(정답 1개, 오답 3개) 생성
+function generateOptions(correct) {
+    optionsGrid.innerHTML = '';
+    const answers = [correct];
+    
+    // 오답 3개 만들기 (정답과 비슷한 값으로 유도)
+    while(answers.length < 4) {
+        let wrongDelta = Math.floor(Math.random() * 10) - 5; // -5 ~ +4
+        if (wrongDelta === 0) wrongDelta = 3;
+        
+        let wrongBase = correct + wrongDelta;
+        
+        // 0 이하가 나오면 양수로 조정
+        if (wrongBase <= 0) wrongBase = correct + Math.floor(Math.random() * 10) + 1;
+        
+        // 중복 오답 방지
+        if (!answers.includes(wrongBase)) {
+            answers.push(wrongBase);
+        }
+    }
+    
+    // 보기 배열 섞기
+    answers.sort(() => Math.random() - 0.5);
+    
+    // 버튼 만들어서 화면에 붙이기
+    answers.forEach(ans => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = ans;
+        btn.onclick = () => checkAnswer(ans);
+        optionsGrid.appendChild(btn);
+    });
+}
+
+// 정답 확인 및 피드백 액션
+function checkAnswer(selected) {
+    if (selected === correctAnswer) {
+        // 정답일 때
+        showFeedback(true);
+        currentStars++;
+        starsEl.textContent = currentStars;
+        
+        // Confetti(꽃가루) 라이브러리를 활용한 화려한 효과 팡팡!
+        confetti({
+            particleCount: 150,
+            spread: 80,
+            origin: { y: 0.6 },
+            colors: ['#ff4757', '#ffa502', '#2ed573', '#1e90ff', '#ff9ff3'],
+            zIndex: 100
+        });
+        
+        // 1.5초 후 다음 문제
+        setTimeout(() => {
+            generateProblem();
+        }, 1500);
+        
+    } else {
+        // 오답일 때
+        showFeedback(false);
+    }
+}
+
+// 정답/오답 팝업 오버레이 표시
+function showFeedback(isCorrect) {
+    feedbackOverlay.classList.remove('hidden');
+    
+    if (isCorrect) {
+        feedbackText.innerHTML = '🎉 정답!<br>참 잘했어요! 🎉';
+        feedbackText.className = 'correct-text';
+    } else {
+        feedbackText.innerHTML = '😢 아쉽네요<br>다시 도전해봐요! 💪';
+        feedbackText.className = 'wrong-text';
+        
+        // 오답일 때 보기 화면 흔들기 효과
+        optionsGrid.style.animation = 'shakeOptions 0.5s';
+        setTimeout(() => {
+            optionsGrid.style.animation = '';
+        }, 500);
+    }
+    
+    // 일정 시간 후 팝업 닫기
+    setTimeout(() => {
+        feedbackOverlay.classList.add('hidden');
+    }, isCorrect ? 1500 : 1200); // 정답일 땐 좀 더 길게 칭찬(1.5초), 오답일 땐 1.2초
+}
+
+// 뒤로가기 버튼 클릭 처리
+backBtn.onclick = () => {
+    quizScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    // 별점 초기화
+    currentStars = 0;
+    starsEl.textContent = currentStars;
+}
+
+// 스크립트 로드 시 초기화 실행
+initLevelButtons();
+    </script>
+</body>
+</html>
