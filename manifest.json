@@ -1,0 +1,15 @@
+{
+  "name": "구구단 대모험!",
+  "short_name": "구구단",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffdce0",
+  "theme_color": "#ff6b81",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
